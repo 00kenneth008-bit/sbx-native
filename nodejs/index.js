@@ -529,43 +529,7 @@ function generateSingBoxConfig(certPath, keyPath) {
     }]
   }];
 
-  const remoteRuleSet = (tag, url) => ({
-    tag,
-    type: 'remote',
-    format: 'binary',
-    url
-  });
-  const ruleSet = [
-    remoteRuleSet('netflix', 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/netflix.srs'),
-    remoteRuleSet('openai', 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/openai.srs')
-  ];
-  const wireguardRuleSets = ['netflix'];
-
-  // YouTube WARP 出站检测
-  let needYoutubeWarp = YT_WARPOUT === true || YT_WARPOUT === 'true';
-  if (!needYoutubeWarp) {
-    try {
-      const youtubeTest = execSync('curl -o /dev/null -m 2 -s -w "%{http_code}" https://www.youtube.com', { encoding: 'utf8' }).trim();
-      needYoutubeWarp = youtubeTest !== '200';
-    } catch (curlError) {
-      if (curlError.output && curlError.output[1]) {
-        const test = curlError.output[1].toString().trim();
-        needYoutubeWarp = test !== '200';
-      } else {
-        needYoutubeWarp = true;
-      }
-    }
-  }
-  if (needYoutubeWarp) {
-    ruleSet.push(remoteRuleSet('youtube', 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/youtube.srs'));
-    wireguardRuleSets.push('youtube');
-    log('Add YouTube outbound rule');
-  }
-
   const route = {
-    default_http_client: 'http-client-direct',
-    rule_set: ruleSet,
-    rules: [{ rule_set: wireguardRuleSets, outbound: 'wireguard-out' }],
     final: 'direct'
   };
 
